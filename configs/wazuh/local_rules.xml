@@ -1,0 +1,23 @@
+<!-- Custom Wazuh rules for the endpoint lab (added to the manager's local_rules.xml) -->
+
+<!-- Phase 3: scheduled-task persistence from user-writable folders -->
+<!-- Rule 100100 (level 10, MITRE T1053.005) is built on Sysmon/Windows task events;
+     see docs/03-velociraptor.md for the exercise that led to it. -->
+
+<!-- Identity monitoring: privileged AD group changes (events 4728 / 4729) -->
+<group name="local,windows,identity,">
+  <rule id="100110" level="12">
+    <if_sid>60141</if_sid>
+    <field name="win.eventdata.targetUserName" type="pcre2">(?i)^(Endpoint-Admins|Domain Admins|Lab-Admins)$</field>
+    <description>Privileged group change: $(win.eventdata.memberSid) added to $(win.eventdata.targetUserName) by $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1098</id></mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+
+  <rule id="100111" level="8">
+    <if_sid>60142</if_sid>
+    <field name="win.eventdata.targetUserName" type="pcre2">(?i)^(Endpoint-Admins|Domain Admins|Lab-Admins)$</field>
+    <description>Privileged group change: $(win.eventdata.memberSid) removed from $(win.eventdata.targetUserName) by $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1098</id></mitre>
+  </rule>
+</group>

@@ -1,0 +1,15 @@
+<!-- Excerpt from the Wazuh manager's ossec.conf: forward selected rules to GLPI.
+     custom-glpi is a small Python integration that POSTs the alert to the
+     fleet2glpi receiver's /wazuh endpoint with a shared-secret header. -->
+<integration>
+  <name>custom-glpi</name>
+  <hook_url>https://192.168.1.20:8443/wazuh</hook_url>
+  <rule_id>100100,100110</rule_id>
+  <alert_format>json</alert_format>
+</integration>
+
+<!-- Note: once the wazuh_etc Docker volume exists, editing the mounted
+     wazuh_manager.conf is not enough. Back up the live file, then inside the container:
+       cp /wazuh-config-mount/etc/ossec.conf /var/ossec/etc/ossec.conf
+       chown root:wazuh /var/ossec/etc/ossec.conf
+       /var/ossec/bin/wazuh-control restart -->

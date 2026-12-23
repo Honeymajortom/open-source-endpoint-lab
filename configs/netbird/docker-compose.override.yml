@@ -1,0 +1,8 @@
+# NetBird self-hosted (v0.82) on the management node, behind the existing Caddy.
+# Lets netbird-server resolve Keycloak and trust Caddy's internal root CA.
+services:
+  netbird-server:
+    extra_hosts:
+      - "sso.lab.local:192.168.1.20"
+    volumes:
+      - ../endpoint-lab/root.crt:/etc/ssl/certs/lab-caddy-root.pem:ro

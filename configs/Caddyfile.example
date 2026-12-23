@@ -1,0 +1,42 @@
+# Caddyfile excerpts from the management node (current state, simplified).
+# Every site uses Caddy's internal CA; the root is published to AD so domain PCs trust it.
+{
+	local_certs
+}
+
+fleet.lab.local {
+	reverse_proxy fleet:8080
+}
+
+sso.lab.local {
+	reverse_proxy keycloak:8080
+}
+
+itsm.lab.local {
+	reverse_proxy glpi:80
+}
+
+vpn.lab.local {
+	reverse_proxy wg-easy:51821
+}
+
+# Velociraptor runs on the host (not in Docker). The admin GUI is reachable
+# only from NetBird addresses (zero trust); everyone else gets a 403.
+velo.lab.local {
+	@outside not remote_ip 100.64.0.0/10
+	respond @outside "Admin access requires NetBird" 403
+	reverse_proxy https://host.docker.internal:8889 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+# LAN entry point for Wazuh -> GLPI alerts: only /wazuh is exposed.
+https://192.168.1.20:8443 {
+	tls internal
+	handle /wazuh {
+		reverse_proxy fleet2glpi:8080
+	}
+	respond 404
+}
